@@ -1,0 +1,12 @@
+# Credentials and Secrets
+*.json
+.env
+
+# Data and Logs
+data/
+logs/
+jars/
+
+# Python caches
+__pycache__/
+*.pyc

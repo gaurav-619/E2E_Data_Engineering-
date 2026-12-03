@@ -1,6 +1,18 @@
 # 🌾 Indian Crop & Environment Analytics Platform
 
+![Dashboard Preview](docs/dashboard_demo.png)
+
 An end-to-end data engineering pipeline that integrates historical Indian crop production data (1997–2020), weather observations, and Air Quality Index (AQI) metrics into a PostgreSQL Data Warehouse. The pipeline is orchestrated by **Apache Airflow**, transformed via **dbt**, and served through an interactive **Streamlit** dashboard for policy and investment analysis.
+
+---
+
+## 💼 Business Value & Contribution (Why this matters)
+
+This data product bridges the gap between raw agricultural statistics and actionable environmental policy. By ingesting over 20 years of disparate datasets into a unified Data Warehouse, it empowers stakeholders to answer critical questions instantly:
+
+*   **For Supply Chain Investors**: The **Investment Hotspot** matrix calculates a dynamic, multi-factor score to identify states with high agricultural yield, high rainfall, and low pollution. It allows investors to dynamically shift weights based on their risk tolerance (e.g., prioritizing clean air vs prioritizing sheer crop volume).
+*   **For Government Policymakers**: The **Monoculture Risk (HHI)** metric mathematically flags states that are dangerously over-reliant on a single crop (e.g., sugarcane), making them economically fragile to localized droughts or pests. 
+*   **For Environmental Agencies**: The **Real-Time AQI Monitor** connects to a live API and instantly detects if current pollution levels are spiking >25% above that specific state's historical pre-COVID baseline, enabling rapid emergency response.
 
 ---
 
@@ -58,6 +70,15 @@ This project solves temporal and geographical mismatch by:
 │  - Policy View: Identifies Monoculture risk and Infrastructure gaps.   │
 └────────────────────────────────────────────────────────────────────────┘
 ```
+
+### 🔄 Data Pipeline Flow (The ELT Lifecycle)
+
+To ensure maximum scalability and data integrity, this project strictly adheres to the ELT (Extract, Load, Transform) paradigm rather than traditional ETL:
+
+1.  **Extract (The Raw Layer):** We pull massive volumes of historical CSVs (Crop Production) and connect to external APIs (OpenWeatherMap) to gather raw environmental metrics.
+2.  **Load (The PySpark Engine):** Instead of fragile Pandas scripts, we utilize **PySpark** to ingest the data into the PostgreSQL Data Warehouse. PySpark enforces strict `StructType` schemas on arrival, ensuring that dirty or malformed data is rejected before it can corrupt the staging tables. It also handles pre-load geospatial enrichment (mapping Cities to States).
+3.  **Transform (dbt Core):** Once securely loaded in Postgres, **dbt (Data Build Tool)** takes over. It executes a cascading DAG of SQL models to clean the data, resolve grain mismatches (aggregating daily city weather into yearly state averages), and calculate complex business logic (Percentile Ranks and HHI). It also runs automated data quality tests (`unique`, `not_null`) to guarantee pipeline integrity.
+4.  **Serve (Streamlit):** The clean, dimensional data marts are queried directly by the Streamlit frontend via `psycopg2`, providing stakeholders with a live, interactive interface that recalculates investment scores in real-time.
 
 ---
 
